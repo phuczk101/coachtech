@@ -2,7 +2,7 @@
   <div class="container py-4" style="max-width: 500px;">
     <div class="mb-3"><router-link to="/" class="btn btn-outline-secondary btn-sm">← Về Trang chủ</router-link></div>
     <div class="card">
-      <div class="card-header fw-bold">UC-01: Đăng ký tài khoản</div>
+      <div class="card-header fw-bold">Đăng ký tài khoản</div>
       <div class="card-body">
         <div class="alert alert-info py-2 small">Hệ thống mặc định gán vai trò <b>CLIENT</b> (không có tùy chọn tạo PT/Admin).</div>
         <div v-if="error" class="alert alert-danger">{{ error }}</div>
@@ -24,6 +24,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authService } from '@/services/authService'
+import { setAuthUser } from '@/services/authStore'
 
 const router = useRouter()
 const form = ref({ fullName: '', email: '', phone: '', password: '', confirmPassword: '' })
@@ -46,7 +47,7 @@ const handleRegister = async () => {
     })
     const data = res.data.data
     localStorage.setItem('token', data.token)
-    localStorage.setItem('user', JSON.stringify(data))
+    setAuthUser(data)
     router.push('/client/dashboard')
   } catch (e) {
     error.value = e.response?.data?.message || e.message || 'Đăng ký thất bại'

@@ -2,7 +2,7 @@
   <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <router-link to="/" class="btn btn-outline-secondary btn-sm">← Về Trang chủ</router-link>
-      <button type="button" class="btn btn-danger btn-sm" @click="handleLogout">UC-06: Đăng xuất</button>
+      <button type="button" class="btn btn-danger btn-sm" @click="handleLogout">Đăng xuất</button>
     </div>
 
     <div v-if="!user" class="text-center py-5">Đang tải hồ sơ...</div>
@@ -10,7 +10,7 @@
     <div v-else class="row g-4">
       <div class="col-md-7">
         <div class="card">
-          <div class="card-header fw-bold">UC-05: Quản lý hồ sơ cá nhân & Chỉ số cơ thể</div>
+          <div class="card-header fw-bold">Quản lý hồ sơ cá nhân & Chỉ số cơ thể</div>
           <div class="card-body">
             <div v-if="profileError" class="alert alert-danger">{{ profileError }}</div>
             <div v-if="profileSuccess" class="alert alert-success">{{ profileSuccess }}</div>
@@ -32,7 +32,7 @@
 
       <div class="col-md-5">
         <div class="card">
-          <div class="card-header fw-bold">UC-04: Đổi mật khẩu</div>
+          <div class="card-header fw-bold">Đổi mật khẩu</div>
           <div class="card-body">
             <div v-if="pwdError" class="alert alert-danger">{{ pwdError }}</div>
             <div v-if="pwdSuccess" class="alert alert-success">{{ pwdSuccess }}</div>
@@ -54,6 +54,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { userService } from '@/services/userService'
 import { authService as authSvc } from '@/services/authService'
+import { clearAuth, currentEmail } from '@/services/authStore'
 
 const router = useRouter()
 const user = ref(null)
@@ -66,20 +67,13 @@ const profileSuccess = ref('')
 const pwdError = ref('')
 const pwdSuccess = ref('')
 
-const getEmail = () => {
-  const u = localStorage.getItem('user')
-  return u ? JSON.parse(u).email : null
-}
-
 const loadProfile = async () => {
-  const em = getEmail()
-  if (!em) return
   try {
-    const res = await userService.getProfile(em)
+    const res = await userService.getProfile()
     user.value = res.data.data
-    profile.value = { ...res.data.data, email: em }
+    profile.value = { ...res.data.data, email: currentEmail() }
   } catch (e) {
-    profileError.value = 'Không tải được hồ sơ'
+    profileError.value = e.response?.data?.message || 'Không tải được hồ sơ (cần đăng nhập)'
   }
 }
 
@@ -88,7 +82,7 @@ const saveProfile = async () => {
   profileSuccess.value = ''
   profileLoading.value = true
   try {
-    const res = await userService.updateProfile(getEmail(), profile.value)
+    const res = await userService.updateProfile(profile.value)
     profileSuccess.value = 'Cập nhật hồ sơ thành công'
     user.value = res.data.data
   } catch (e) {
@@ -107,7 +101,7 @@ const changePassword = async () => {
   }
   pwdLoading.value = true
   try {
-    await userService.changePassword(getEmail(), pwdForm.value)
+    await userService.changePassword(pwdForm.value)
     pwdSuccess.value = 'Đổi mật khẩu thành công'
     pwdForm.value = { currentPassword: '', newPassword: '', confirmPassword: '' }
   } catch (e) {
@@ -119,8 +113,7 @@ const changePassword = async () => {
 
 const handleLogout = async () => {
   try { await authSvc.logout() } catch {}
-  localStorage.removeItem('token')
-  localStorage.removeItem('user')
+  clearAuth() // UC-06: xóa sạch token/user/role khỏi store + localStorage
   router.push('/login')
 }
 

@@ -1,6 +1,5 @@
 <template>
   <div class="pt-dashboard">
-    <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h2 class="h4 mb-1 fw-bold text-dark">Tổng quan, {{ userName }}</h2>
@@ -9,172 +8,85 @@
       <span class="badge bg-success">Vai trò: Huấn luyện viên</span>
     </div>
 
-    <!-- Thẻ thống kê -->
+    <div v-if="error" class="alert alert-danger py-2">{{ error }}</div>
+
+    <!-- Thẻ thống kê (dữ liệu thật) -->
     <div class="row g-4 mb-4">
-      <div class="col-md-6 col-lg-3">
+      <div class="col-md-4">
         <div class="card bg-success text-white shadow-sm">
           <div class="card-body">
-            <div class="d-flex justify-content-between">
-              <div>
-                <p class="mb-1 small opacity-75">Học viên đang theo dõi</p>
-                <h3 class="mb-0 fw-bold">{{ stats.activeStudents }}</h3>
-              </div>
-              <div class="align-self-end">
-                <i class="bi bi-people opacity-50"></i>
-              </div>
-            </div>
+            <p class="mb-1 small opacity-75">Học viên đang hoạt động</p>
+            <h3 class="mb-0 fw-bold">{{ loading ? '...' : stats.activeStudents }}</h3>
           </div>
         </div>
       </div>
-      <div class="col-md-6 col-lg-3">
+      <div class="col-md-4">
         <div class="card bg-primary text-white shadow-sm">
           <div class="card-body">
-            <div class="d-flex justify-content-between">
-              <div>
-                <p class="mb-1 small opacity-75">Yêu cầu chờ duyệt</p>
-                <h3 class="mb-0 fw-bold">{{ stats.pendingRequests }}</h3>
-              </div>
-              <div class="align-self-end">
-                <i class="bi bi-inbox opacity-50"></i>
-              </div>
-            </div>
+            <p class="mb-1 small opacity-75">Yêu cầu chờ duyệt</p>
+            <h3 class="mb-0 fw-bold">{{ loading ? '...' : stats.pendingRequests }}</h3>
           </div>
         </div>
       </div>
-      <div class="col-md-6 col-lg-3">
+      <div class="col-md-4">
         <div class="card bg-info text-white shadow-sm">
           <div class="card-body">
-            <div class="d-flex justify-content-between">
-              <div>
-                <p class="mb-1 small opacity-75">Lịch tập đã thiết kế</p>
-                <h3 class="mb-0 fw-bold">{{ stats.workoutPlans }}</h3>
-              </div>
-              <div class="align-self-end">
-                <i class="bi bi-calendar-check opacity-50"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <div class="card bg-warning text-dark shadow-sm">
-          <div class="card-body">
-            <div class="d-flex justify-content-between">
-              <div>
-                <p class="mb-1 small opacity-75">Feedback đã gửi</p>
-                <h3 class="mb-0 fw-bold">{{ stats.feedbackSent }}</h3>
-              </div>
-              <div class="align-self-end">
-                <i class="bi bi-chat-right-text opacity-75"></i>
-              </div>
-            </div>
+            <p class="mb-1 small opacity-75">Lịch tập đã thiết kế</p>
+            <h3 class="mb-0 fw-bold">{{ loading ? '...' : stats.workoutPlans }}</h3>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Lối tắt nhanh -->
-    <div class="row g-4 mb-4">
-      <div class="col-12">
-        <div class="card border-0 shadow-sm">
-          <div class="card-header bg-transparent py-3">
-            <h6 class="mb-0 fw-bold text-dark">🚀 Thao tác nhanh cho PT</h6>
-          </div>
-          <div class="card-body">
-            <div class="row g-3">
-              <div class="col-md-4 col-lg-2">
-                <a href="/pt/requests" class="quick-card text-decoration-none">
-                  <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-3 text-center mb-3">
-                    📨
-                  </div>
-                  <div class="small text-center fw-bold">Duyệt yêu cầu</div>
-                </a>
-              </div>
-              <div class="col-md-4 col-lg-2">
-                <a href="/pt/students" class="quick-card text-decoration-none">
-                  <div class="bg-success bg-opacity-10 text-success p-3 rounded-3 text-center mb-3">
-                    👨‍🏫
-                  </div>
-                  <div class="small text-center fw-bold">Quản lý học viên</div>
-                </a>
-              </div>
-              <div class="col-md-4 col-lg-2">
-                <a href="/pt/workouts" class="quick-card text-decoration-none">
-                  <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-3 text-center mb-3">
-                    📅
-                  </div>
-                  <div class="small text-center fw-bold">Lập lịch tập</div>
-                </a>
-              </div>
-              <div class="col-md-4 col-lg-2">
-                <a href="/pt/nutrition" class="quick-card text-decoration-none">
-                  <div class="bg-info bg-opacity-10 text-info p-3 rounded-3 text-center mb-3">
-                    🥗
-                  </div>
-                  <div class="small text-center fw-bold">Lập thực đơn</div>
-                </a>
-              </div>
-              <div class="col-md-4 col-lg-2">
-                <a href="/pt/exercises" class="quick-card text-decoration-none">
-                  <div class="bg-secondary bg-opacity-10 text-secondary p-3 rounded-3 text-center mb-3">
-                    🏋️
-                  </div>
-                  <div class="small text-center fw-bold">Kho bài tập</div>
-                </a>
-              </div>
-            </div>
+    <!-- Thao tác nhanh -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent py-3">
+        <h6 class="mb-0 fw-bold text-dark">🚀 Thao tác nhanh cho PT</h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6 col-lg-3" v-for="q in quickActions" :key="q.path">
+            <router-link :to="q.path" class="quick-card text-decoration-none">
+              <div class="p-3 rounded-3 text-center mb-2" :class="q.bg">{{ q.icon }}</div>
+              <div class="small text-center fw-bold">{{ q.label }}</div>
+            </router-link>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Học viên gần đây + yêu cầu chờ duyệt -->
     <div class="row g-4">
+      <!-- Danh sách học viên thật -->
       <div class="col-lg-8">
-        <div class="card border-0 shadow-sm">
-          <div class="card-header bg-transparent py-3">
-            <h6 class="mb-0 fw-bold text-dark">👨‍🏫 Danh sách học viên gần đây</h6>
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-transparent py-3 d-flex justify-content-between">
+            <h6 class="mb-0 fw-bold text-dark">👨‍🏫 Học viên của tôi</h6>
+            <router-link to="/pt/students" class="small">Quản lý →</router-link>
           </div>
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover mb-0 align-middle">
-                <thead class="table-light small">
-                  <tr>
-                    <th>Học viên</th>
-                    <th>Mục tiêu</th>
-                    <th>Trạng thái</th>
-                    <th class="text-end">Tiến độ</th>
-                    <th class="text-end">Hành động</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="student in recentStudents" :key="student.id">
-                    <td>
-                      <div class="d-flex align-items-center">
-                        <span class="badge bg-light text-dark rounded-circle me-2">
-                          {{ student.avatar }}
-                        </span>
-                        {{ student.name }}
-                      </div>
-                    </td>
-                    <td class="small text-muted">{{ student.goal }}</td>
-                    <td>
-                      <span class="badge" :class="student.statusBadge">
-                        {{ student.status }}
-                      </span>
-                    </td>
-                    <td class="text-end small text-muted">{{ student.progress }}%</td>
-                    <td class="text-end">
-                      <router-link :to="`/pt/students`" class="btn btn-outline-primary btn-sm">Xem chi tiết</router-link>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light small">
+                <tr><th>Học viên</th><th>Mục tiêu</th><th>Trạng thái</th><th>Chỉ số</th></tr>
+              </thead>
+              <tbody>
+                <tr v-if="loading"><td colspan="4" class="text-center text-muted py-3">Đang tải...</td></tr>
+                <tr v-else-if="students.length === 0"><td colspan="4" class="text-center text-muted py-3">Chưa có học viên.</td></tr>
+                <tr v-for="s in students" :key="s.id">
+                  <td>
+                    <div class="fw-bold small">{{ s.clientFullName }}</div>
+                    <div class="text-muted small">{{ s.clientEmail }}</div>
+                  </td>
+                  <td class="small">{{ s.goal || '—' }}</td>
+                  <td><span class="badge" :class="statusBadge(s.status)">{{ s.status }}</span></td>
+                  <td class="small text-muted">{{ s.heightCm ?? '-' }}cm / {{ s.weightKg ?? '-' }}kg</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
 
+      <!-- Yêu cầu chờ duyệt thật -->
       <div class="col-lg-4">
         <div class="card border-0 shadow-sm h-100">
           <div class="card-header bg-transparent py-3">
@@ -184,22 +96,12 @@
             <div v-if="pendingRequestsList.length === 0" class="text-center text-muted py-3">
               <p class="small mb-0">Không có yêu cầu mới.</p>
             </div>
-            <div v-else>
-              <div
-                v-for="req in pendingRequestsList"
-                :key="req.id"
-                class="border-bottom pb-2 mb-2 last:mb-0 last:border-0"
-              >
-                <div class="d-flex justify-content-between align-start">
-                  <div>
-                    <div class="fw-bold small">{{ req.clientName }}</div>
-                    <div class="text-muted small">{{ req.message }}</div>
-                  </div>
-                  <div class="d-flex gap-1">
-                    <button class="btn btn-success btn-sm" @click="handleApprove(req.id)">Duyệt</button>
-                    <button class="btn btn-outline-danger btn-sm" @click="handleReject(req.id)">Từ chối</button>
-                  </div>
-                </div>
+            <div v-for="req in pendingRequestsList" :key="req.id" class="border-bottom pb-2 mb-2">
+              <div class="fw-bold small">{{ req.clientEmail }}</div>
+              <div class="text-muted small mb-2">{{ req.message }}</div>
+              <div class="d-flex gap-1">
+                <button class="btn btn-success btn-sm" @click="updateRequest(req.id, 'APPROVED')">Duyệt</button>
+                <button class="btn btn-outline-danger btn-sm" @click="updateRequest(req.id, 'REJECTED')">Từ chối</button>
               </div>
             </div>
           </div>
@@ -210,33 +112,66 @@
 </template>
 
 <script setup>
-/* Dashboard PT — dữ liệu mẫu để demo giao diện, chưa kết nối backend. */
-const userName = 'HLV Trần Minh Tuấn'
+import { computed, onMounted, ref } from 'vue'
+import { authUser } from '@/services/authStore'
+import { ptClientService } from '@/services/ptClientService'
+import { courseService } from '@/services/courseService'
+import { workoutService } from '@/services/workoutService'
 
-const stats = {
-  activeStudents: 3,
-  pendingRequests: 2,
-  workoutPlans: 5,
-  feedbackSent: 12,
-}
+const userName = computed(() => authUser.value?.fullName || authUser.value?.email || 'Huấn luyện viên')
+const email = computed(() => authUser.value?.email || '')
 
-const recentStudents = [
-  { id: 1, name: 'Nguyễn Văn An', avatar: 'NA', goal: 'Giảm mỡ bụng', status: 'Đang tập', statusBadge: 'bg-success', progress: 75 },
-  { id: 2, name: 'Trần Thị Lan', avatar: 'TL', goal: 'Tăng cơ', status: 'Đang tập', statusBadge: 'bg-success', progress: 50 },
-  { id: 3, name: 'Lê Hoàng Nam', avatar: 'LN', goal: 'Giảm cân', status: 'Chờ bắt đầu', statusBadge: 'bg-secondary', progress: 0 },
+const stats = ref({ activeStudents: 0, pendingRequests: 0, workoutPlans: 0 })
+const students = ref([])
+const pendingRequestsList = ref([])
+const loading = ref(false)
+const error = ref('')
+
+const quickActions = [
+  { label: 'Duyệt yêu cầu', path: '/pt/requests', icon: '📨', bg: 'bg-warning bg-opacity-10 text-warning' },
+  { label: 'Quản lý học viên', path: '/pt/students', icon: '👨‍🏫', bg: 'bg-success bg-opacity-10 text-success' },
+  { label: 'Lập lịch tập', path: '/pt/workouts', icon: '📅', bg: 'bg-primary bg-opacity-10 text-primary' },
+  { label: 'Kho bài tập', path: '/pt/exercises', icon: '🏋️', bg: 'bg-secondary bg-opacity-10 text-secondary' },
 ]
 
-const pendingRequestsList = [
-  { id: 1, clientName: 'Phạm Bình Minh', message: 'Mình muốn đăng ký gói tập 1-1 giảm 6kg trong 2 tháng.' },
-  { id: 2, clientName: 'Hoàng Ngọc Anh', message: 'Yêu cầu lập kế hoạch tập và ăn cho người mới bắt đầu.' },
-]
+const statusBadge = (status) => ({
+  ACTIVE: 'bg-success', COMPLETED: 'bg-primary', CANCELLED: 'bg-secondary',
+}[status] || 'bg-secondary')
 
-const handleApprove = (id) => {
-  alert(`Đã duyệt yêu cầu #${id}`)
+const load = async () => {
+  if (!email.value) return
+  loading.value = true
+  error.value = ''
+  try {
+    const [stRes, reqRes, wpRes] = await Promise.all([
+      ptClientService.getByPt(email.value),
+      courseService.getByPt(email.value, 'PENDING'),
+      workoutService.getByCreator(email.value),
+    ])
+    students.value = stRes.data.data
+    pendingRequestsList.value = reqRes.data.data
+    stats.value = {
+      activeStudents: students.value.filter((s) => s.status === 'ACTIVE').length,
+      pendingRequests: pendingRequestsList.value.length,
+      workoutPlans: wpRes.data.data.length,
+    }
+  } catch (e) {
+    error.value = e.response?.data?.message || e.message || 'Không tải được dữ liệu tổng quan'
+  } finally {
+    loading.value = false
+  }
 }
-const handleReject = (id) => {
-  alert(`Đã từ chối yêu cầu #${id}`)
+
+const updateRequest = async (id, status) => {
+  try {
+    await courseService.updateStatus(id, status)
+    await load()
+  } catch (e) {
+    error.value = e.response?.data?.message || e.message || 'Không xử lý được yêu cầu'
+  }
 }
+
+onMounted(load)
 </script>
 
 <style scoped>
@@ -246,14 +181,7 @@ const handleReject = (id) => {
 }
 .quick-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.08);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
   color: inherit;
-  text-decoration: none;
-}
-.last\:mb-0 {
-  margin-bottom: 0;
-}
-.last\:border-0 {
-  border-bottom: none;
 }
 </style>

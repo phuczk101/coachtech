@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { currentRole } from '@/services/authStore'
 
 const routes = [
   // ============================================================
@@ -166,6 +167,27 @@ const defaultPathByRole = {
   PT: '/pt/dashboard',
   ADMIN: '/admin/dashboard',
 }
+
+/**
+ * Route guard: kiểm tra meta.role của trang với vai trò hiện tại.
+ * - Chưa đăng nhập mà vào trang cần quyền -> về /login
+ * - Sai vai trò -> về trang mặc định của vai trò đó
+ * (Đây là lớp UX; lớp bảo vệ thật là Spring Security ở backend.)
+ */
+router.beforeEach((to) => {
+  const required = to.meta?.role
+  const role = currentRole.value
+
+  if (!required || required === 'GUEST') return true
+
+  if (role === 'GUEST') {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  if (role !== required) {
+    return defaultPathByRole[role] || '/'
+  }
+  return true
+})
 
 export default router
 export { defaultPathByRole }

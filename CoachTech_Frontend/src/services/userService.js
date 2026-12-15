@@ -1,13 +1,17 @@
 import axiosClient from "./axiosClient";
 
+/**
+ * UC-04/05: hồ sơ & mật khẩu của chính người dùng đang đăng nhập.
+ * Backend lấy email từ JWT nên không cần gửi email lên nữa.
+ */
 export const userService = {
-  getProfile(email) {
-    return axiosClient.get("/users/me", { params: { email } });
+  getProfile() {
+    return axiosClient.get("/users/me");
   },
-  updateProfile(email, data) {
-    return axiosClient.put("/users/me", data, { params: { email } });
+  updateProfile(data) {
+    return axiosClient.put("/users/me", data);
   },
-  changePassword(email, data) {
-    return axiosClient.post("/users/change-password", data, { params: { email } });
+  changePassword(data) {
+    return axiosClient.post("/users/change-password", data);
   },
 };

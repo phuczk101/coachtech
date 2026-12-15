@@ -24,13 +24,18 @@ public class ExerciseServiceImpl implements ExerciseService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Exercise> search(String keyword) {
-        if (keyword == null || keyword.isBlank()) {
-            return findAll();
-        }
-        String kw = keyword.trim();
-        return exerciseRepository
-                .findByNameContainingIgnoreCaseOrMuscleGroupContainingIgnoreCase(kw, kw);
+    public List<Exercise> search(String keyword, String muscleGroup, String equipment) {
+        String kw = keyword == null ? "" : keyword.trim().toLowerCase();
+        String muscle = muscleGroup == null ? "" : muscleGroup.trim().toLowerCase();
+        String equip = equipment == null ? "" : equipment.trim().toLowerCase();
+
+        return exerciseRepository.findAll().stream()
+                .filter(e -> kw.isEmpty()
+                        || contains(e.getName(), kw)
+                        || contains(e.getMuscleGroup(), kw))
+                .filter(e -> muscle.isEmpty() || contains(e.getMuscleGroup(), muscle))
+                .filter(e -> equip.isEmpty() || contains(e.getEquipment(), equip))
+                .toList();
     }
 
     @Override
@@ -68,6 +73,12 @@ public class ExerciseServiceImpl implements ExerciseService {
     public void deleteById(Long id) {
         Exercise existing = findById(id);
         exerciseRepository.delete(existing);
+    }
+
+    // ================= Helpers =================
+
+    private boolean contains(String value, String keyword) {
+        return value != null && value.toLowerCase().contains(keyword);
     }
 
     /** Kiểm tra dữ liệu bắt buộc trước khi lưu. */

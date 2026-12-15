@@ -4,9 +4,12 @@ import com.poly.coachtech.dto.AuthResponse;
 import com.poly.coachtech.entity.ClientProfile;
 import com.poly.coachtech.entity.PasswordResetToken;
 import com.poly.coachtech.entity.User;
+import com.poly.coachtech.exception.ForbiddenException;
+import com.poly.coachtech.exception.UnauthorizedException;
 import com.poly.coachtech.repository.ClientProfileRepository;
 import com.poly.coachtech.repository.PasswordResetTokenRepository;
 import com.poly.coachtech.repository.UserRepository;
+import com.poly.coachtech.security.JwtUtil;
 import com.poly.coachtech.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,7 +28,12 @@ public class AuthServiceImpl implements AuthService {
     private final ClientProfileRepository clientProfileRepository;
     private final PasswordResetTokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
 
+    /**
+     * UC-01: đăng ký. Luôn gán role CLIENT, không nhận role từ client.
+     * Mật khẩu được mã hóa BCrypt trước khi lưu.
+     */
     @Override
     public AuthResponse register(String email, String password, String fullName, String phone) {
         if (userRepository.findByEmail(email).isPresent()) {
@@ -34,7 +42,7 @@ public class AuthServiceImpl implements AuthService {
 
         User user = User.builder()
                 .email(email)
-                .passwordHash(password) // Lưu text thuần tạm thời để test dễ dàng
+                .passwordHash(passwordEncoder.encode(password))
                 .fullName(fullName)
                 .phone(phone)
                 .role("CLIENT")
@@ -42,13 +50,11 @@ public class AuthServiceImpl implements AuthService {
                 .build();
         userRepository.save(user);
 
-        ClientProfile profile = ClientProfile.builder()
-                .userEmail(email)
-                .build();
+        ClientProfile profile = ClientProfile.builder().userEmail(email).build();
         clientProfileRepository.save(profile);
 
         return AuthResponse.builder()
-                .token("demo-token-" + email)
+                .token(jwtUtil.generateToken(email, "CLIENT"))
                 .email(email)
                 .fullName(fullName)
                 .role("CLIENT")
@@ -56,27 +62,26 @@ public class AuthServiceImpl implements AuthService {
                 .build();
     }
 
+    /**
+     * UC-02: đăng nhập.
+     * - Sai email/mật khẩu -> 401
+     * - Tài khoản LOCKED  -> 403
+     */
     @Override
     public AuthResponse login(String email, String password) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Email không tồn tại"));
+                .orElseThrow(() -> new UnauthorizedException("Email hoặc mật khẩu không đúng"));
 
         if ("LOCKED".equals(user.getStatus())) {
-            throw new RuntimeException("Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
+            throw new ForbiddenException("Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
         }
 
-        // Hỗ trợ cả mật khẩu đã mã hóa BCrypt (tài khoản tạo mới)
-        // và mật khẩu text thuần (dữ liệu seed cũ để test).
-        String stored = user.getPasswordHash();
-        boolean passwordOk = stored != null && stored.startsWith("$2")
-                ? passwordEncoder.matches(password, stored)
-                : password.equals(stored);
-        if (!passwordOk) {
-            throw new RuntimeException("Mật khẩu không đúng");
+        if (!passwordMatches(password, user.getPasswordHash())) {
+            throw new UnauthorizedException("Email hoặc mật khẩu không đúng");
         }
 
         return AuthResponse.builder()
-                .token("demo-token-" + email)
+                .token(jwtUtil.generateToken(user.getEmail(), user.getRole()))
                 .email(user.getEmail())
                 .fullName(user.getFullName())
                 .role(user.getRole())
@@ -86,19 +91,19 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void forgotPassword(String email) {
-        if (!userRepository.findByEmail(email).isPresent()) {
+        if (userRepository.findByEmail(email).isEmpty()) {
             throw new RuntimeException("Email không tồn tại trong hệ thống");
         }
 
         String token = UUID.randomUUID().toString();
-        PasswordResetToken resetToken = PasswordResetToken.builder()
+        tokenRepository.save(PasswordResetToken.builder()
                 .email(email)
                 .token(token)
                 .expiryDate(LocalDateTime.now().plusHours(1))
                 .used(false)
-                .build();
-        tokenRepository.save(resetToken);
+                .build());
 
+        // Demo: in mã reset ra console (thực tế sẽ gửi email)
         System.out.println("=== MÃ RESET MẬT KHẨU cho " + email + ": " + token + " ===");
     }
 
@@ -110,11 +115,9 @@ public class AuthServiceImpl implements AuthService {
         if (!email.equals(resetToken.getEmail())) {
             throw new RuntimeException("Mã xác thực không khớp với email");
         }
-
         if (resetToken.isUsed()) {
             throw new RuntimeException("Mã xác thực đã được sử dụng");
         }
-
         if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
             throw new RuntimeException("Mã xác thực đã hết hạn");
         }
@@ -122,7 +125,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng"));
 
-        user.setPasswordHash(newPassword);
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 
         resetToken.setUsed(true);
@@ -131,6 +134,17 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void logout() {
-        // Stateless demo: không cần làm gì
+        // JWT stateless: frontend xóa token là đủ. Có thể bổ sung blacklist sau.
+    }
+
+    /**
+     * So khớp mật khẩu hỗ trợ dữ liệu seed cũ (text thuần) và tài khoản mới (BCrypt).
+     */
+    private boolean passwordMatches(String raw, String stored) {
+        if (stored == null) return false;
+        if (stored.startsWith("$2")) {
+            return passwordEncoder.matches(raw, stored);
+        }
+        return raw.equals(stored);
     }
 }

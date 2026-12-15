@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h4 class="fw-bold mb-0">UC-21: Thống kê lượt truy cập (Admin)</h4>
+      <h4 class="fw-bold mb-0">Thống kê lượt truy cập (Admin)</h4>
       <button class="btn btn-outline-secondary btn-sm" @click="load" :disabled="loading">↻ Tải lại</button>
     </div>
 

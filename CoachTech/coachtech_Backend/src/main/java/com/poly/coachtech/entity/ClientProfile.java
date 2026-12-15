@@ -5,6 +5,11 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * Hồ sơ chỉ số cơ thể của học viên (1-1 với users theo email).
+ * Giữ đơn giản: userEmail là khóa chính, không dùng @MapsId
+ * (tránh lỗi OptimisticLockingFailureException khi tạo hồ sơ mới).
+ */
 @Entity
 @Table(name = "client_profiles")
 @Data
@@ -33,9 +38,4 @@ public class ClientProfile {
 
     @Column(name = "injury_history")
     private String injuryHistory;
-
-    @OneToOne
-    @MapsId
-    @JoinColumn(name = "user_email", referencedColumnName = "email")
-    private User user;
 }

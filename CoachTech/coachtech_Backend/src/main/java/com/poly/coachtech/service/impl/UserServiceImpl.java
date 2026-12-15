@@ -18,10 +18,14 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final ClientProfileRepository clientProfileRepository;
+    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserRepository userRepository, ClientProfileRepository clientProfileRepository) {
+    public UserServiceImpl(UserRepository userRepository,
+                           ClientProfileRepository clientProfileRepository,
+                           org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.clientProfileRepository = clientProfileRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -77,11 +81,17 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng"));
 
-        if (!currentPassword.equals(user.getPasswordHash())) {
+        // Hỗ trợ dữ liệu seed cũ (text thuần) và tài khoản mới (BCrypt)
+        String stored = user.getPasswordHash();
+        boolean matches = stored != null && stored.startsWith("$2")
+                ? passwordEncoder.matches(currentPassword, stored)
+                : currentPassword.equals(stored);
+        if (!matches) {
             throw new RuntimeException("Mật khẩu hiện tại không đúng");
         }
 
-        user.setPasswordHash(newPassword);
+        // Luôn lưu mật khẩu mới dưới dạng BCrypt
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepository.save(user);
     }
 }

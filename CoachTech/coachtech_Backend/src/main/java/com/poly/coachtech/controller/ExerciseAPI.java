@@ -20,12 +20,14 @@ public class ExerciseAPI {
 
     private final ExerciseService exerciseService;
 
-    /** Danh sách bài tập, có thể lọc theo keyword (tên hoặc nhóm cơ). */
+    /** UC-07: danh sách bài tập, lọc theo keyword / muscleGroup / equipment. */
     @GetMapping
     public ResponseEntity<ApiResponse<List<Exercise>>> findAll(
-            @RequestParam(required = false) String keyword) {
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String muscleGroup,
+            @RequestParam(required = false) String equipment) {
         return ResponseEntity.ok(ApiResponse.ok("Lấy danh sách bài tập thành công",
-                exerciseService.search(keyword)));
+                exerciseService.search(keyword, muscleGroup, equipment)));
     }
 
     @GetMapping("/{id}")

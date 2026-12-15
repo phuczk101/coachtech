@@ -1,30 +1,25 @@
 <template>
   <div id="coachtech-app" class="min-vh-100 d-flex flex-column bg-light">
-    <!-- THANH TRẠNG THÁI VAI TRÒ (dùng cho demo, sẽ được Spring Security kiểm soát sau) -->
-    <div class="bg-dark text-white py-2 small d-flex justify-content-between align-items-center px-4">
-      <span class="text-warning">
-        ⚡ Chế độ demo giao diện — Chưa có phân quyền thực tế (Spring Security sẽ xử lý sau)
-      </span>
-      <div class="text-end">
-        <span class="badge" :class="roleBadgeClass">Role: {{ currentRole }}</span>
+    <!-- THÔNG BÁO 403 (không đủ quyền) TỪ AXIOS -->
+    <div v-if="forbiddenMessage" class="container-fluid px-4 pt-3">
+      <div class="alert alert-danger alert-dismissible py-2 small mb-0" role="alert">
+        🚫 {{ forbiddenMessage }}
+        <button type="button" class="btn-close btn-sm" @click="forbiddenMessage = ''" aria-label="Close"></button>
       </div>
     </div>
 
     <!-- LAYOUT ĐỘNG THEO ROUTE -->
     <component :is="currentLayout">
-      <template #default>
-        <router-view v-slot="{ Component }">
-          <component :is="Component" />
-        </router-view>
-      </template>
+      <router-view v-slot="{ Component }">
+        <component :is="Component" />
+      </router-view>
     </component>
   </div>
 </template>
 
 <script setup>
-import { ref, watch, computed, provide } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { defaultPathByRole } from '@/router'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 // Components layout
 import GuestLayout from '@/components/layout/GuestLayout.vue'
@@ -32,55 +27,25 @@ import ClientLayout from '@/components/layout/ClientLayout.vue'
 import PTLayout from '@/components/layout/PTLayout.vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 
-const router = useRouter()
 const route = useRoute()
-
-// Trạng thái vai trò demo (lưu vào localStorage để giữ nguyên khi refresh)
-const savedRole = localStorage.getItem('coachtech_demo_role') || 'GUEST'
-const currentRole = ref(savedRole)
-
-// Provide cho các component con inject (RoleSwitcher, AppNavbar, ...)
-provide('currentRole', currentRole)
-
-const selectRole = (role) => {
-  currentRole.value = role
-  localStorage.setItem('coachtech_demo_role', role)
-  // Tự động điều hướng về trang mặc định của role đó
-  const target = defaultPathByRole[role] || '/'
-  if (route.path !== target) {
-    router.push(target)
-  }
-}
-provide('selectRole', selectRole)
+const forbiddenMessage = ref('')
 
 // Ánh xạ layout theo meta.layout của route
-const layoutMap = {
-  GuestLayout,
-  ClientLayout,
-  PTLayout,
-  AdminLayout,
-}
+const layoutMap = { GuestLayout, ClientLayout, PTLayout, AdminLayout }
 
 const currentLayout = computed(() => {
   const layoutName = route.meta?.layout || 'GuestLayout'
   return layoutMap[layoutName] || GuestLayout
 })
 
-const roleBadgeClass = computed(() => {
-  switch (currentRole.value) {
-    case 'ADMIN': return 'bg-danger text-white'
-    case 'PT': return 'bg-success text-white'
-    case 'CLIENT': return 'bg-primary text-white'
-    default: return 'bg-secondary text-white'
-  }
-})
+// axiosClient phát sự kiện 'api-forbidden' khi gặp lỗi 403
+const onForbidden = (event) => {
+  forbiddenMessage.value = event.detail || 'Bạn không có quyền thực hiện chức năng này.'
+  setTimeout(() => (forbiddenMessage.value = ''), 5000)
+}
 
-// Khi chuyển route, nếu route yêu cầu role khác role hiện tại (ví dụ GUEST vào /client/*),
-// hiển thị thông báo nhẹ (tuỳ chọn: có thể redirect về login)
-// Ở đây chỉ cho phép đi qua để demo giao diện, không chặn cứng.
-watch(() => route.path, () => {
-  // Không redirect tự động khi chỉ đổi trang, chỉ redirect khi đổi role qua selectRole
-})
+onMounted(() => window.addEventListener('api-forbidden', onForbidden))
+onUnmounted(() => window.removeEventListener('api-forbidden', onForbidden))
 </script>
 
 <style scoped>

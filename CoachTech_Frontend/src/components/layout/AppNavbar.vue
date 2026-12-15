@@ -20,10 +20,12 @@
       </button>
 
       <div class="collapse navbar-collapse" id="coachtechNavbar">
-        <!-- Menu chính (hiển thị khi đã chọn role khác GUEST) -->
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0 small" v-if="currentRole !== 'GUEST'">
-          <li class="nav-item" v-for="item in menuItems" :key="item.path">
+        <!-- Menu chính theo vai trò của tài khoản đang đăng nhập -->
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 small">
+          <li v-for="item in menuItems" :key="item.path" class="nav-item">
+            <a v-if="item.path.startsWith('#')" :href="item.path" class="nav-link">{{ item.label }}</a>
             <router-link
+              v-else
               :to="item.path"
               class="nav-link"
               :class="{ active: $route.path === item.path }"
@@ -33,31 +35,24 @@
           </li>
         </ul>
 
-        <!-- Phải: RoleSwitcher + nút hành động -->
+        <!-- Phải: thông tin đăng nhập thật -->
         <div class="d-flex align-items-center gap-2">
-          <!-- Role Switcher -->
-          <RoleSwitcher />
-
-          <!-- Nút hành động nhanh (login/register/profile) -->
-          <div v-if="currentRole === 'GUEST'" class="d-none d-md-flex gap-2">
+          <!-- Chưa đăng nhập -->
+          <template v-if="!authUser">
             <router-link to="/login" class="btn btn-outline-light btn-sm">Đăng nhập</router-link>
             <router-link to="/register" class="btn btn-primary btn-sm">Đăng ký</router-link>
-          </div>
-          <div v-else class="d-flex align-items-center gap-2">
-            <router-link
-              :to="profilePath"
-              class="btn btn-outline-light btn-sm"
-            >
-              <small>👤 {{ currentRole }}</small>
+          </template>
+
+          <!-- Đã đăng nhập -->
+          <template v-else>
+            <router-link :to="profilePath" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1">
+              <span>👤 {{ authUser.fullName || authUser.email }}</span>
+              <span class="badge" :class="roleBadgeClass">{{ currentRole }}</span>
             </router-link>
-            <button
-              class="btn btn-outline-danger btn-sm"
-              @click="selectRole('GUEST')"
-              title="Quay lại chế độ khách"
-            >
-              <small>Thoát</small>
+            <button class="btn btn-outline-danger btn-sm" @click="handleLogout" :disabled="loggingOut">
+              {{ loggingOut ? '...' : 'Đăng xuất' }}
             </button>
-          </div>
+          </template>
         </div>
       </div>
     </div>
@@ -65,27 +60,44 @@
 </template>
 
 <script setup>
-import { inject, computed } from 'vue'
-import { useRoute } from 'vue-router'
-import RoleSwitcher from '@/components/common/RoleSwitcher.vue'
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { authUser, currentRole, clearAuth } from '@/services/authStore'
+import { authService } from '@/services/authService'
 
-const route = useRoute()
-const currentRole = inject('currentRole')
-const selectRole = inject('selectRole')
+const router = useRouter()
+const loggingOut = ref(false)
+
+const roleBadgeClass = computed(() => ({
+  ADMIN: 'bg-danger',
+  PT: 'bg-success',
+  CLIENT: 'bg-primary',
+}[currentRole.value] || 'bg-secondary'))
 
 const profilePath = computed(() => {
   switch (currentRole.value) {
     case 'CLIENT': return '/client/profile'
     case 'PT': return '/pt/profile'
     case 'ADMIN': return '/admin/users'
-    default: return '/profile'
+    default: return '/'
   }
 })
 
+const handleLogout = async () => {
+  loggingOut.value = true
+  try {
+    await authService.logout() // UC-06
+  } catch {
+    // Token có thể đã hết hạn - vẫn xóa phiên phía client
+  } finally {
+    clearAuth()
+    loggingOut.value = false
+    router.push('/login')
+  }
+}
+
 const menuItems = computed(() => {
-  const base = [
-    { label: 'Trang chủ', path: '/' },
-  ]
+  const base = [{ label: 'Trang chủ', path: '/' }]
 
   switch (currentRole.value) {
     case 'CLIENT':
@@ -114,7 +126,7 @@ const menuItems = computed(() => {
         { label: 'Quản lý người dùng', path: '/admin/users' },
         { label: 'Thống kê', path: '/admin/analytics' },
       ]
-    default:
+    default: // GUEST
       return [
         ...base,
         { label: 'Tính năng', path: '#features' },

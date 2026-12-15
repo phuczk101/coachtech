@@ -1,40 +1,43 @@
-// package com.poly.coachtech.entity;
+package com.poly.coachtech.entity;
 
-// import jakarta.persistence.*;
-// import lombok.*;
-// import java.time.LocalDateTime;
+import jakarta.persistence.*;
+import lombok.*;
 
-// @Entity
-// @Table(name = "course_requests")
-// @Getter
-// @Setter
-// @NoArgsConstructor
-// @AllArgsConstructor
-// @Builder
-// public class CourseRequest {
+import java.time.LocalDateTime;
 
-//     @Id
-//     @GeneratedValue(strategy = GenerationType.IDENTITY)
-//     private Long id;
+/**
+ * Yêu cầu tham gia khóa học: Client gửi cho PT (UC-11), PT duyệt/từ chối (UC-14).
+ */
+@Entity
+@Table(name = "course_requests")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class CourseRequest {
 
-//     @ManyToOne(fetch = FetchType.LAZY)
-//     @JoinColumn(name = "client_id", nullable = false)
-//     @ToString.Exclude
-//     @EqualsAndHashCode.Exclude
-//     private User client;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-//     @ManyToOne(fetch = FetchType.LAZY)
-//     @JoinColumn(name = "pt_id", nullable = false)
-//     @ToString.Exclude
-//     @EqualsAndHashCode.Exclude
-//     private User pt;
+    @Column(name = "client_email", nullable = false, length = 150)
+    private String clientEmail;
 
-//     @Column(name = "message", columnDefinition = "NVARCHAR(MAX)")
-//     private String message;
+    @Column(name = "pt_email", nullable = false, length = 150)
+    private String ptEmail;
 
-//     @Column(name = "status", length = 20, nullable = false)
-//     private String status; // PENDING, APPROVED, REJECTED
+    @Column(name = "message", columnDefinition = "NVARCHAR(MAX)")
+    private String message;
 
-//     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
-//     private LocalDateTime createdAt;
-// }
+    @Column(name = "status", nullable = false, length = 20)
+    private String status; // PENDING, APPROVED, REJECTED
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    public void prePersist() {
+        if (createdAt == null) createdAt = LocalDateTime.now();
+    }
+}

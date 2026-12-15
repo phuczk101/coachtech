@@ -2,7 +2,7 @@
   <div class="container py-4" style="max-width: 450px;">
     <div class="mb-3"><router-link to="/" class="btn btn-outline-secondary btn-sm">← Về Trang chủ</router-link></div>
     <div class="card">
-      <div class="card-header fw-bold">UC-03: Quên mật khẩu</div>
+      <div class="card-header fw-bold">Quên mật khẩu</div>
       <div class="card-body">
         <div v-if="step === 1">
           <div v-if="error" class="alert alert-danger">{{ error }}</div>

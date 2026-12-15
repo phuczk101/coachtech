@@ -39,13 +39,13 @@
 </template>
 
 <script setup>
-import { inject, computed } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AppNavbar from '@/components/layout/AppNavbar.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
+import { currentRole } from '@/services/authStore'
 
 const route = useRoute()
-const currentRole = inject('currentRole')
 
 const sidebarItems = computed(() => {
   switch (currentRole.value) {

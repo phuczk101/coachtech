@@ -1,49 +1,14 @@
 <template>
   <div class="landing-page">
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow-sm">
-      <div class="container px-4">
-        <router-link to="/" class="navbar-brand fw-bold d-flex align-items-center gap-2">
-          <span class="badge bg-primary rounded-pill">CT</span>
-          <span>CoachTech</span>
-        </router-link>
+    <!-- Navbar chung đã có ở GuestLayout (AppNavbar), không lặp lại ở đây -->
 
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#landingNavbar"
-          aria-controls="landingNavbar"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="landingNavbar">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0 small">
-            <li class="nav-item"><router-link to="/" class="nav-link">Trang chủ</router-link></li>
-            <li class="nav-item"><router-link to="#features" class="nav-link">Tính năng</router-link></li>
-            <li class="nav-item"><router-link to="#how-it-works" class="nav-link">Cách hoạt động</router-link></li>
-            <li class="nav-item"><router-link to="#roles" class="nav-link">Vai trò</router-link></li>
-          </ul>
-
-          <div class="d-flex gap-2">
-            <router-link to="/login" class="btn btn-outline-light btn-sm">Đăng nhập</router-link>
-            <router-link to="/register" class="btn btn-primary btn-sm">Đăng ký miễn phí</router-link>
-          </div>
-        </div>
-      </div>
-    </nav>
-
-    <!-- HERO SECTION -->
-    <section class="hero-section text-white text-center py-5" style="min-height: 80vh;">
+    <!-- HERO SECTION (nền ảnh gym ngẫu nhiên) -->
+    <section class="hero-section text-white text-center py-5"
+             style="min-height: 80vh;"
+             :style="{ backgroundImage: `url(${heroImage})` }">
       <div class="container position-relative z-3">
         <div class="row justify-content-center">
           <div class="col-lg-8">
-            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-3 d-inline-block small fw-bold">
-              🚀 Giới thiệu công khai — Chưa cần đăng nhập
-            </span>
             <h1 class="display-4 fw-bold mb-4">Huấn luyện cá nhân hóa,<br class="d-none d-md-block" />dễ dàng hơn bao giờ hết.</h1>
             <p class="lead mb-5 fs-5 opacity-90">
               CoachTech kết nối Huấn luyện viên (PT) và học viên tập gym. Lập lịch tập, chế độ dinh dưỡng,
@@ -283,14 +248,22 @@
 
 <script setup>
 /* Trang chủ công khai (Landing page) cho khách vãng lai.
-   Chỉ dùng Vue 3 + Bootstrap 5, không cần Backend.
-   Phân quyền sẽ được bổ sung sau bằng Spring Security. */
+   Chỉ dùng Vue 3 + Bootstrap 5, không cần Backend. */
+
+// Ảnh nền gym lấy ngẫu nhiên mỗi lần mở trang (nguồn Unsplash)
+const gymImages = [
+  'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1920&q=80',
+]
+const heroImage = gymImages[Math.floor(Math.random() * gymImages.length)]
 </script>
 
 <style scoped>
-/* Hero gradient overlay */
+/* Lớp phủ tối trên ảnh nền để chữ trắng dễ đọc */
 .bg-gradient-to-b {
-  background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.8) 100%);
+  background: linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.85) 100%);
 }
 .absolute { position: absolute; }
 .top-0 { top: 0; }
@@ -311,6 +284,10 @@
 .hero-section {
   position: relative;
   overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #212529; /* dự phòng khi ảnh chưa tải */
 }
 
 .card {

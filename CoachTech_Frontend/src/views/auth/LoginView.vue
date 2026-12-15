@@ -2,7 +2,7 @@
   <div class="container py-4" style="max-width: 450px;">
     <div class="mb-3"><router-link to="/" class="btn btn-outline-secondary btn-sm">← Về Trang chủ</router-link></div>
     <div class="card">
-      <div class="card-header fw-bold">UC-02: Đăng nhập hệ thống</div>
+      <div class="card-header fw-bold">Đăng nhập hệ thống</div>
       <div class="card-body">
         <div v-if="error" class="alert alert-danger">{{ error }}</div>
         <form @submit.prevent="handleLogin">
@@ -23,6 +23,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authService } from '@/services/authService'
+import { setAuthUser } from '@/services/authStore'
 
 const router = useRouter()
 const form = ref({ email: '', password: '' })
@@ -36,7 +37,7 @@ const handleLogin = async () => {
     const res = await authService.login(form.value)
     const data = res.data.data
     localStorage.setItem('token', data.token)
-    localStorage.setItem('user', JSON.stringify(data))
+    setAuthUser(data) // đồng bộ role thật từ API vào store giao diện
     if (data.role === 'ADMIN') router.push('/admin/dashboard')
     else if (data.role === 'PT') router.push('/pt/dashboard')
     else router.push('/client/dashboard')
